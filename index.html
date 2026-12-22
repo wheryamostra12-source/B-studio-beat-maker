@@ -118,6 +118,37 @@ controls.forEach(id => {
  });
 });
  </script>
+
+<div class="panel">
+<h2>🎛️ B-STUDIO AUDIO FX</h2>
+
+<label>Echo</label>
+<input type="range" id="echoFX" min="0" max="100" value="0">
+
+<label>Reverb</label>
+<input type="range" id="reverbFX" min="0" max="100" value="20">
+
+<label>Compressor</label>
+<input type="range" id="compressorFX" min="0" max="100" value="50">
+
+<label>Equalizador</label>
+<input type="range" id="equalizerFX" min="0" max="100" value="50">
+
+<label>Distorção</label>
+<input type="range" id="distortionFX" min="0" max="100" value="0">
+
+<p id="fxStatus">EFEITOS PRONTOS</p>
+</div>
+
+<script>
+["echoFX","reverbFX","compressorFX",
+"equalizerFX","distortionFX"].forEach(id=>{
+ document.getElementById(id).addEventListener("input",function(){
+  document.getElementById("fxStatus").textContent =
+  id.replace("FX","").toUpperCase()+": "+this.value;
+ });
+});
+</script>
    
 </body>
 </html>
