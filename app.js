@@ -36,4 +36,4 @@ function tocarBass() {
   tocarSom(55, 0.5, "sawtooth");
 }
 
-console.log("B-STUDIO BEAT MAKER iniciado!");
+console.log("B-STUDI
