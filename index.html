@@ -30,3 +30,55 @@ small{color:#aaa}.status{color:var(--gold);min-height:20px}
 </div><p class="status" id="status">Escolhe os passos e começa a produzir.</p></section>
 <section class="panel"><h2>Bateria · Sequenciador de 16 passos</h2><div id="sequencer"></div></section>
 <section class=
+<div class="panel" id="piano">
+<h2>🎹 B-STUDIO PIANO</h2>
+<p>Toca nas teclas para produzir notas musicais.</p>
+
+<div style="display:flex;overflow-x:auto;gap:4px;padding:10px 0">
+<button onclick="pianoNote(261.63)">C</button>
+<button onclick="pianoNote(293.66)">D</button>
+<button onclick="pianoNote(329.63)">E</button>
+<button onclick="pianoNote(349.23)">F</button>
+<button onclick="pianoNote(392)">G</button>
+<button onclick="pianoNote(440)">A</button>
+<button onclick="pianoNote(493.88)">B</button>
+<button onclick="pianoNote(523.25)">C5</button>
+</div>
+
+<label>Volume</label>
+<input type="range" id="pianoVolume" min="1" max="100" value="50">
+</div>
+
+<script>
+let pianoAudio = null;
+
+function pianoNote(freq) {
+ if (!pianoAudio) {
+  pianoAudio = new AudioContext();
+ }
+ if (pianoAudio.state === "suspended") {
+  pianoAudio.resume();
+ }
+
+ const osc = pianoAudio.createOscillator();
+ const gain = pianoAudio.createGain();
+ const volume = document.getElementById("pianoVolume").value / 100;
+
+ osc.type = "triangle";
+ osc.frequency.value = freq;
+
+ gain.gain.setValueAtTime(volume * 0.3, pianoAudio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  0.001, pianoAudio.currentTime + 0.8
+ );
+
+ osc.connect(gain);
+ gain.connect(pianoAudio.destination);
+
+ osc.start();
+ osc.stop(pianoAudio.currentTime + 0.8);
+}
+</script>
+</body>
+</html>
+  
