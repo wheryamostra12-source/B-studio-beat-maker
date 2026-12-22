@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.json">
+<title>B-STUDIO BEAT MAKER PRO</title>
+<style>
+:root{--gold:#d6aa38;--bg:#090909;--panel:#171717}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f5f5;font:16px Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #4a3917}
+h1{margin:0;color:var(--gold);letter-spacing:2px}header p{color:#aaa;margin:8px 0 0}
+main{max-width:900px;margin:auto;padding:18px}.panel{background:var(--panel);border:1px solid #4b3a19;border-radius:14px;padding:16px;margin:14px 0}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,select,input{background:#222;color:white;border:1px solid var(--gold);border-radius:8px;padding:10px}
+button{cursor:pointer}button.primary{background:var(--gold);color:#111;font-weight:bold}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(16px,1fr));gap:5px;margin-top:12px}
+.step{aspect-ratio:1;padding:0;background:#292929;border:1px solid #555;border-radius:4px}
+.step.on{background:var(--gold);border-color:#ffe08a}
+.row{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:8px;margin:12px 0}
+small{color:#aaa}.status{color:var(--gold);min-height:20px}
+@media(max-width:520px){.steps{gap:3px}.row{grid-template-columns:58px 1fr}}
+</style></head>
+<body>
+<header><h1>B-STUDIO</h1><p>BEAT MAKER PRO · Produz a tua própria batida</p></header>
+<main>
+<section class="panel"><h2>Controlos</h2><div class="controls">
+<label>BPM <input id="bpm" type="number" min="60" max="200" value="120" style="width:76px"></label>
+<button class="primary" id="play">▶ Reproduzir</button><button id="stop">■ Parar</button>
+<button id="clear">Limpar</button><button id="save">Guardar projeto</button>
+</div><p class="status" id="status">Escolhe os passos e começa a produzir.</p></section>
+<section class="panel"><h2>Bateria · Sequenciador de 16 passos</h2><div id="sequencer"></div></section>
+<section class="panel"><h2>Estilo musical</h2><div class="controls"><select id="genre"><option>Kuduro</option><option>Afro House</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Trap</option></select><button id="export">Exportar padrão JSON</button></div><small>Esta é a versão inicial do B-STUDIO. Mais instrumentos e funções serão adicionados nas próximas versões.</small></section>
+</main>
+<script>
+const tracks=["Kick","Snare","Hi-Hat","Clap"], patterns=tracks.map(()=>Array(16).fill(false));
+const root=document.getElementById('sequencer'); let timer=null,step=0,ctx=null;
+tracks.forEach((name,r)=>{const line=document.createElement('div');line.className='row';const label=document.createElement('b');label.textContent=name;const grid=document.createElement('div');grid.className='steps';
+patterns[r].forEach((_,c)=>{const b=document.createElement('button');b.className='step';b.setAttribute('aria-label',name+' passo '+(c+1));b.onclick=()=>{patterns[r][c]=!patterns[r][c];b.classList.toggle('on',patterns[r][c])};grid.appendChild(b)});line.append(label,grid);root.appendChild(line)});
+function sound(freq,dur=.12,type='sine'){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.18,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}
+function hit(r){if(r===0)sound(75,.18,'sine');else if(r===1)sound(180,.09,'triangle');else if(r===2)sound(900,.035,'square');else sound(350,.07,'triangle')}
+function tick(){patterns.forEach((p,r)=>{if(p[step])hit(r)});document.querySelectorAll('.steps').forEach(g=>g.children[step].style.outline='2px solid white');setTimeout(()=>document.querySelectorAll('.steps').forEach(g=>g.children[step].style.outline=''),90);step=(step+1)%16}
+document.getElementById('play').onclick=()=>{if(timer)return;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const bpm=Math.max(60,Math.min(200,+document.getElementById('bpm').value||120));tick();timer=setInterval(tick,60000/bpm/4);document.getElementById('status').textContent='A reproduzir…'};
+document.getElementById('stop').onclick=()=>{clearInterval(timer);timer=null;document.getElementById('status').textContent='Reprodução parada.'};
+document.getElementById('clear').onclick=()=>{patterns.forEach((p,r)=>p.forEach((_,c)=>{p[c]=false;root.children[r].querySelectorAll('button')[c].classList.remove('on')}));document.getElementById('status').textContent='Padrão limpo.'};
+document.getElementById('save').onclick=()=>{localStorage.setItem('bstudio-project',JSON.stringify({patterns,bpm:document.getElementById('bpm').value,genre:document.getElementById('genre').value}));document.getElementById('status').textContent='Projeto guardado neste navegador.'};
+document.getElementById('export').onclick=()=>{const data=JSON.stringify({patterns,bpm:document.getElementById('bpm').value,genre:document.getElementById('genre').value},null,2),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='b-studio-beat.json';a.click()};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

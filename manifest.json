@@ -1,0 +1,9 @@
+{
+  "name": "B-STUDIO BEAT MAKER PRO",
+  "short_name": "B-STUDIO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "description": "Beat maker gratuito B-STUDIO"
+}
