@@ -1,9 +1,4 @@
-
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-function tocarSom(frequencia, duracao = 0.3, tipo = "sine") {
-  if (audioContext.state === "suspended") {
-    audioContext.resume();
+oContext.resume();
   }
 
   const oscillator = audioContext.createOscillator();
