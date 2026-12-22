@@ -29,10 +29,4 @@ small{color:#aaa}.status{color:var(--gold);min-height:20px}
 <button id="clear">Limpar</button><button id="save">Guardar projeto</button>
 </div><p class="status" id="status">Escolhe os passos e começa a produzir.</p></section>
 <section class="panel"><h2>Bateria · Sequenciador de 16 passos</h2><div id="sequencer"></div></section>
-<section class="panel"><h2>Estilo musical</h2><div class="controls"><select id="genre"><option>Kuduro</option><option>Afro House</option><option>Afrobeat</option><option>Amapiano</option><option>Hip-Hop</option><option>Trap</option></select><button id="export">Exportar padrão JSON</button></div><small>Esta é a versão inicial do B-STUDIO. Mais instrumentos e funções serão adicionados nas próximas versões.</small></section>
-</main>
-<script>
-const tracks=["Kick","Snare","Hi-Hat","Clap"], patterns=tracks.map(()=>Array(16).fill(false));
-const root=document.getElementById('sequencer'); let timer=null,step=0,ctx=null;
-tracks.forEach((name,r)=>{const line=document.createElement('div');line.className='row';const label=document.createElement('b');label.textContent=name;const grid=document.createElement('div');grid.className='steps';
-patterns[r].forEach((_,c)=>{const b=
+<section class=
