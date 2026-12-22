@@ -79,6 +79,46 @@ function pianoNote(freq) {
  osc.stop(pianoAudio.currentTime + 0.8);
 }
 </script>
+<div class="panel">
+<h2>🎚️ B-STUDIO MIXER PRO</h2>
+
+<label>Volume Master</label>
+<input type="range" id="master" min="0" max="100" value="80">
+
+<label>Bass (Graves)</label>
+<input type="range" id="bass" min="-12" max="12" value="0">
+
+<label>Treble (Agudos)</label>
+<input type="range" id="treble" min="-12" max="12" value="0">
+
+<label>Reverb</label>
+<input type="range" id="reverb" min="0" max="100" value="20">
+
+<label>Delay</label>
+<input type="range" id="delay" min="0" max="100" value="0">
+
+<label>Panorama</label>
+<input type="range" id="pan" min="-100" max="100" value="0">
+
+<p id="mixerStatus">MIXER PRONTO</p>
+</div>
+
+<script>
+const controls = [
+"master","bass","treble",
+"reverb","delay","pan"
+];
+
+controls.forEach(id => {
+ const control = document.getElementById(id);
+
+ control.addEventListener("input", () => {
+  document.getElementById("mixerStatus").textContent =
+  id.toUpperCase() + ": " + control.value;
+ });
+});
+ </script>
+   
 </body>
 </html>
   
