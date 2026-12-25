@@ -1,0 +1,66 @@
+doctype html>
+<html lan!g="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.json">
+<title>B-STUDIO BEAT MAKER PRO</title>
+<style>
+:root{--gold:#d6aa38;--bg:#090909;--panel:#171717}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f5f5;font:16px Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #4a3917}
+h1{margin:0;color:var(--gold);letter-spacing:2px}header p{color:#aaa;margin:8px 0 0}
+main{max-width:900px;margin:auto;padding:18px}.panel{background:var(--panel);border:1px solid #4b3a19;border-radius:14px;padding:16px;margin:14px 0}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button,select,input{background:#222;color:white;border:1px solid var(--gold);border-radius:8px;padding:10px}
+button{cursor:pointer}button.primary{background:var(--gold);color:#111;font-weight:bold}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(16px,1fr));gap:5px;margin-top:12px}
+.step{aspect-ratio:1;padding:0;background:#292929;border:1px solid #555;border-radius:4px}
+.step.on{background:var(--gold);border-color:#ffe08a}
+.row{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:8px;margin:12px 0}
+small{color:#aaa}.status{color:var(--gold);min-height:20px}
+@media(max-width:520px){.steps{gap:3px}.row{grid-template-columns:58px 1fr}}
+</style></head>
+<body>
+<header><h1>B-STUDIO</h1><p>BEAT MAKER PRO · Produz a tua própria batida</p></header>
+<main>
+<section class="panel"><h2>Controlos</h2><div class="controls">
+<label>BPM <input id="bpm" type="number" min="60" max="200" value="120" style="width:76px"></label>
+<button class="primary" id="play">▶ Reproduzir</button><button id="stop">■ Parar</button>
+<button id="clear">Limpar</button><button id="save">Guardar projeto</button>
+</div><p class="status" id="status">Escolhe os passos e começa a produzir.</p></section>
+<section class="panel"><h2>Bateria · Sequenciador de 16 passos</h2><div id="sequencer"></div></section>
+<section class=
+<div class="panel" id="piano">
+<h2>🎹 B-STUDIO PIANO</h2>
+<p>Toca nas teclas para produzir notas musicais.</p>
+
+<div style="display:flex;overflow-x:auto;gap:4px;padding:10px 0">
+<button onclick="pianoNote(261.63)">C</button>
+<button onclick="pianoNote(293.66)">D</button>
+<button onclick="pianoNote(329.63)">E</button>
+<button onclick="pianoNote(349.23)">F</button>
+<button onclick="pianoNote(392)">G</button>
+<button onclick="pianoNote(440)">A</button>
+<button onclick="pianoNote(493.88)">B</button>
+<button onclick="pianoNote(523.25)">C5</button>
+</div>
+
+<label>Volume</label>
+<input type="range" id="pianoVolume" min="1" max="100" value="50">
+</div>
+
+<script>
+let pianoAudio = null;
+
+function pianoNote(freq) {
+ if (!pianoAudio) {
+  pianoAudio = new AudioContext();
+ }
+ if (pianoAudio.state === "suspended") {
+  pianoAudio.resume();
+ }
+
+ const osc = pianoAudio.createOscillator();
+ const gain = pianoAudio.createGain();
+ const volume = document.getElementById("pianoVolume").value / 100;
+  
