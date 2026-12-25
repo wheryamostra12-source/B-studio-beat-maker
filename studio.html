@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><link rel="manifest" href="manifest.json">
+<title>B-STUDIO BEAT MAKER PRO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090909;color:#f5f5f5;font:16px Arial,sans-serif}
+header{text-align:center;padding:16px}h1{margin:0;color:#d6aa38}h2{font-size:18px;margin:0 0 10px}
+section{background:#171717;border:1px solid #4b3a19;border-radius:14px;padding:14px;margin:12px auto;max-width:700px}
+button,input{background:#222;color:#fff;border:1px solid #d6aa38;border-radius:8px;padding:10px;margin:3px;max-width:100%}
+.on{background:#d6aa38;color:#111}.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:12px}
+.steps button{margin:0;padding:10px 0}.now{outline:2px solid #fff}audio{width:100%}
+</style></head>
+<body>
+<header><h1>B-STUDIO</h1>BEAT MAKER PRO</header>
+<section><h2>Controlos</h2>
+BPM <input id="bpm" type="number" min="60" max="200" value="120">
+<button id="play">▶ Reproduzir</button><button id="stop">■ Parar</button><button id="clear">Limpar</button>
+<br>Ritmos: <span id="styles"></span>
+<br>Volume <input id="vol" type="range" max="100" value="70"></section>
+<section><h2>Bateria e baixo · 16 passos</h2><div id="seq"></div></section>
+<section><h2>Piano</h2><div id="piano"></div></section>
+<section><h2>Projeto</h2><button id="save">Guardar</button><button id="load">Abrir guardado</button><button id="wav">Exportar WAV</button></section>
+<section><h2>Voz e áudio</h2><button id="rec">● Gravar voz</button><button id="end">■ Terminar</button>
+<audio id="voz" controls></audio>Importar áudio: <input id="file" type="file" accept="audio/*"><audio id="imp" controls></audio></section>
+<script>
+const $=id=>document.getElementById(id);
+const S={KICK:[60,.25,'sine',.9],SNARE:[180,.15,'triangle',.6],CLAP:[900,.08,'square',.2],'HI-HAT':[7000,.04,'square',.1],BAIXO:[55,.3,'sawtooth',.3]};
+let P={},ac,master,timer,step=0,rec;
+for(const n in S)P[n]=Array(16).fill(0);
+function init(){if(!ac){ac=new AudioContext();master=ac.createGain();master.connect(ac.destination)}ac.resume();master.gain.value=$('vol').value/100}
+function tone(c,out,f,d,type,v,t){const o=c.createOscillator(),g=c.createGain();o.type=type;
+o.frequency.setValueAtTime(f===60?150:f,t);if(f===60)o.frequency.exponentialRampToValueAtTime(50,t+.1);
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)}
+function button(box,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=()=>fn(b);$(box).appendChild(b);return b}
+function draw(){$('seq').innerHTML='';for(const n in S){$('seq').insertAdjacentHTML('beforeend',`<b>${n}</b><div class="steps"></div>`);
+const row=$('seq').lastChild;P[n].forEach((v,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=v?'on':'';
+b.onclick=()=>{P[n][i]=b.classList.toggle('on')?1:0};row.appendChild(b)})}}
+const secs=()=>15/Math.max(60,Math.min(200,+$('bpm').value||120));
+function tick(){init();document.querySelectorAll('.steps').forEach(r=>[...r.children].forEach((b,i)=>b.classList.toggle('now',i===step)));
+for(const n in S)if(P[n][step])tone(ac,master,...S[n],ac.currentTime);step=(step+1)%16;timer=setTimeout(tick,secs()*1000)}
+function stop(){clearTimeout(timer);step=0}
+$('play').onclick=()=>{stop();tick()};$('stop').onclick=stop;
+$('clear').onclick=()=>{for(const n in P)P[n].fill(0);draw()};
+$('vol').oninput=()=>{if(ac)init()};
+const styles={Kuduro:[140,[0,4,8,12],[4,12],[3,6,11,14],[2,6,10,14],[0,8]],'Afro House':[122,[0,4,8,12],[],[4,12],[2,6,10,14],[3,7,11]],
+Amapiano:[113,[0,8],[],[4,12],[0,2,4,6,8,10,12,14],[3,6,10,13,15]],Trap:[140,[0,7,10],[8],[],[0,2,4,6,8,10,12,13,14,15],[0,10]]};
+for(const k in styles)button('styles',k,()=>{const [bpm,...r]=styles[k];$('bpm').value=bpm;Object.keys(S).forEach((n,j)=>P[n]=P[n].map((_,i)=>+r[j].includes(i)));draw()});
+[['Dó',261.63],['Ré',293.66],['Mi',329.63],['Fá',349.23],['Sol',392],['Lá',440],['Si',493.88],['Dó²',523.25]].forEach(([n,f])=>button('piano',n,()=>{init();tone(ac,master,f,.6,'triangle',.5,ac.currentTime)}));
+$('save').onclick=()=>{try{localStorage.setItem('bstudio',JSON.stringify({bpm:$('bpm').value,P}));alert('Guardado neste telemóvel')}catch(e){alert('Não foi possível guardar')}};
+$('load').onclick=()=>{try{const d=JSON.parse(localStorage.getItem('bstudio'));$('bpm').value=d.bpm;P=d.P;draw()}catch(e){alert('Ainda não há projeto guardado')}};
+$('wav').onclick=async()=>{const rate=44100,s=secs(),c=new OfflineAudioContext(1,Math.ceil(rate*s*64),rate);
+for(let i=0;i<64;i++)for(const n in S)if(P[n][i%16])tone(c,c.destination,...S[n],i*s);
+const d=(await c.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2));
+const txt=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));
+txt(0,'RIFF');v.setUint32(4,36+d.length*2,true);txt(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,'data');v.setUint32(40,d.length*2,true);
+d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'audio/wav'}));a.download='B-STUDIO-BEAT.wav';a.click()};
+$('rec').onclick=async()=>{if(rec&&rec.state==='recording')return;try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];rec=new MediaRecorder(st);
+rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{$('voz').src=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));st.getTracks().forEach(t=>t.stop());$('rec').className=''};
+rec.start();$('rec').className='on'}catch(e){alert('Permite o acesso ao microfone')}};
+$('end').onclick=()=>{if(rec&&rec.state==='recording')rec.stop()};
+$('file').onchange=e=>{if(e.target.files[0])$('imp').src=URL.createObjectURL(e.target.files[0])};
+draw();
+</script>
+</body></html>
